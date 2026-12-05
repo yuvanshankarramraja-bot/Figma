@@ -1,0 +1,322 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Studio - Workspace</title>
+
+    <link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="topbar">
+
+        <a class="brand" href="#">
+            <span class="brand-mark">✦</span>
+            Studio
+        </a>
+
+        <nav class="nav-links">
+            <a class="active" href="#overview">Overview</a>
+            <a href="#workspace">Workspace</a>
+            <a href="#settings">Settings</a>
+        </nav>
+
+        <button class="avatar" type="button">Y</button>
+
+    </header>
+
+
+    <main class="page" id="overview">
+
+        <!-- SUCCESS MESSAGE -->
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- INTRO SECTION -->
+        <section class="intro">
+
+            <div>
+                <p class="eyebrow">YOUR WORKSPACE</p>
+
+                <h1>
+                    Good afternoon<span>.</span>
+                </h1>
+
+                <p class="muted">
+                    Manage your projects and keep everything moving.
+                </p>
+            </div>
+
+            <button class="primary-btn" id="newProjectBtn" type="button">
+                ＋ New project
+            </button>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+
+                <div class="card-top">
+                    <span>All projects</span>
+                    <span class="stat-icon">▦</span>
+                </div>
+
+                <strong>
+                    {{ total_projects|stringformat:"02d" }}
+                </strong>
+
+                <small>Across your workspace</small>
+
+            </article>
+
+
+            <article class="stat-card">
+
+                <div class="card-top">
+                    <span>In progress</span>
+                    <span class="stat-icon">◷</span>
+                </div>
+
+                <strong>
+                    {{ in_progress|stringformat:"02d" }}
+                </strong>
+
+                <small>Projects being worked on</small>
+
+            </article>
+
+
+            <article class="stat-card">
+
+                <div class="card-top">
+                    <span>Completed</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+
+                <strong>
+                    {{ completed|stringformat:"02d" }}
+                </strong>
+
+                <small>Successfully finished</small>
+
+            </article>
+
+        </section>
+
+
+        <!-- RECENT PROJECTS -->
+        <section class="workspace" id="workspace">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="eyebrow">OVERVIEW</p>
+                    <h2>Recent projects</h2>
+                </div>
+
+                <!-- SEARCH -->
+                <form method="GET"
+                      action="{% url 'index' %}"
+                      class="search">
+
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search projects...">
+
+                </form>
+
+            </div>
+
+
+            <!-- PROJECT CARDS -->
+            <div class="project-grid">
+
+                {% for project in projects %}
+
+                    <article class="project-card">
+
+                        <!-- PROJECT ART -->
+
+                        {% if project.status == 'progress' %}
+
+                            <div class="project-art art-one">
+                                <span>WEB</span>
+                                <div class="art-lines"></div>
+                            </div>
+
+                        {% elif project.status == 'review' %}
+
+                            <div class="project-art art-two">
+                                <span class="phone-shape">◯</span>
+                                <span class="phone-shape small-phone">◯</span>
+                            </div>
+
+                        {% else %}
+
+                            <div class="project-art art-three">
+                                <span class="brand-type">Aa</span>
+                                <span class="brand-circle"></span>
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- PROJECT DETAILS -->
+                        <div class="project-info">
+
+                            <div>
+                                <h3>{{ project.name }}</h3>
+
+                                <p>
+                                    {{ project.created_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+
+
+                            <!-- PROJECT STATUS -->
+                            {% if project.status == 'progress' %}
+
+                                <span class="status progress">
+                                    In progress
+                                </span>
+
+                            {% elif project.status == 'review' %}
+
+                                <span class="status review">
+                                    In review
+                                </span>
+
+                            {% else %}
+
+                                <span class="status done">
+                                    Completed
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- PROJECT PROGRESS -->
+                        <div class="progress-track">
+
+                            <span
+                                class="progress-fill"
+                                data-progress="{{ project.progress }}">
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        No projects found. Create your first project!
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTION -->
+        <section class="quick-panel" id="settings">
+
+            <div>
+
+                <p class="eyebrow">QUICK ACTION</p>
+
+                <h2>Ready to create something?</h2>
+
+                <p class="muted">
+                    Start a new project and bring your next idea to life.
+                </p>
+
+            </div>
+
+            <button class="primary-btn" id="quickCreateBtn" type="button">
+                Create a project <span>→</span>
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <!-- CREATE PROJECT POPUP -->
+    <dialog id="projectDialog">
+
+        <form method="POST"
+              action="{% url 'create_project' %}"
+              id="projectForm">
+
+            {% csrf_token %}
+
+            <button class="close-btn"
+                    type="button"
+                    id="closeDialogBtn">
+                ×
+            </button>
+
+            <p class="eyebrow">NEW WORKSPACE ITEM</p>
+
+            <h2>Create a project</h2>
+
+            <label class="field-label" for="projectName">
+                Project name
+            </label>
+
+            <input
+                id="projectName"
+                name="name"
+                class="text-field"
+                type="text"
+                placeholder="e.g. Portfolio website"
+                required
+                maxlength="100">
+
+            <div class="dialog-actions">
+
+                <button class="secondary-btn"
+                        type="button"
+                        id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button class="primary-btn" type="submit">
+                    Create project
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{% static 'dashboard/script.js' %}"></script>
+
+</body>
+</html>
